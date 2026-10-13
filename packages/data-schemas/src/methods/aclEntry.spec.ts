@@ -2133,4 +2133,21 @@ describe('AclEntry Model Tests', () => {
       ).rejects.toThrow(mongoose.Error.ValidationError);
     });
   });
+
+  describe('findEntriesByPrincipal id normalization', () => {
+    test('finds group entries from a hex string id', async () => {
+      await methods.grantPermission(
+        PrincipalType.GROUP,
+        groupId,
+        ResourceType.AGENT,
+        resourceId,
+        PermissionBits.VIEW,
+        grantedById,
+      );
+
+      const found = await methods.findEntriesByPrincipal(PrincipalType.GROUP, groupId.toString());
+
+      expect(found).toHaveLength(1);
+    });
+  });
 });

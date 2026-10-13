@@ -236,7 +236,14 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')): {
     resourceType?: string,
   ): Promise<IAclEntry[]> {
     const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
-    const query: Record<string, unknown> = { principalType, principalId };
+    /** User and group entries store an ObjectId in the Mixed `principalId`, which is not cast. */
+    const storedPrincipalId =
+      typeof principalId === 'string' &&
+      (principalType === PrincipalType.USER || principalType === PrincipalType.GROUP) &&
+      OBJECT_ID_HEX.test(principalId)
+        ? new Types.ObjectId(principalId)
+        : principalId;
+    const query: Record<string, unknown> = { principalType, principalId: storedPrincipalId };
     if (resourceType) {
       query.resourceType = resourceType;
     }
